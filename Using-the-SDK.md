@@ -108,6 +108,8 @@ To receive frames:
         LOG(INFO) << "Successfully requested frame!";
     }
 
+    # See the section ****Getting Data from a Frame Class Instance**** on how to extract data from the frame instance.
+
     status = camera->stop();
     if (status != Status::OK) {
         LOG(ERROR) << "Could not stop the camera!";
