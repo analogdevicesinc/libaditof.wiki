@@ -146,11 +146,10 @@ To receive frames:
     }
 
 ```
-
-* [struct Metadata](https://github.com/analogdevicesinc/libaditof/blob/91b46285bc4cc4ecfde6df3f890c1a468ae39aff/sdk/include/aditof/frame_definitions.h#L140)
-* [struct FrameDetails](https://github.com/analogdevicesinc/libaditof/blob/91b46285bc4cc4ecfde6df3f890c1a468ae39aff/sdk/include/aditof/frame_definitions.h#L86)
-
-_getData_ data types:
-* "ab": width * height * sizeof(uint16_t)
-* "depth": width * height * sizeof(uint16_t)
-* "xyz": width * height * sizeof(uint16_t) * 3
+* Structures used above:
+  * [struct Metadata](https://github.com/analogdevicesinc/libaditof/blob/91b46285bc4cc4ecfde6df3f890c1a468ae39aff/sdk/include/aditof/frame_definitions.h#L140)
+  * [struct FrameDetails](https://github.com/analogdevicesinc/libaditof/blob/91b46285bc4cc4ecfde6df3f890c1a468ae39aff/sdk/include/aditof/frame_definitions.h#L86)
+* _getData_ data types sizes in bytes:
+  * "ab": width * height * sizeof(uint16_t)
+  * "depth": width * height * sizeof(uint16_t)
+  * "xyz": width * height * sizeof(uint16_t) * 3
