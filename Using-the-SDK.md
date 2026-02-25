@@ -1,6 +1,4 @@
-# Using the SDK
-
-## Example Reference C++ Code
+# Using the SDK with C++
 
 ### 1. Camera Discovery
 
