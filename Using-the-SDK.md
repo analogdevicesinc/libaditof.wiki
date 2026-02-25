@@ -115,3 +115,42 @@ To receive frames:
     }
 
 ```
+
+## Getting Data from a Frame Class Instance
+
+```
+    # This assumes _frame_ was populated from the requestFrame operation.
+
+    # Get the meta data for the Frame class instance: frame
+    Metadata metadata;
+    status = frame.getMetadataStruct(metadata);
+    if (status != Status::OK) {
+        LOG(ERROR) << "Could not get frame metadata!";
+        return 0;
+    }
+
+    # The frame type desired - note this are already retrieved waiting to be pulled from the Frame class instance: frame
+    std::string frameType = "AB"; //AB, Depth, XYZ
+
+    # Get metadata for a specific frame type
+    FrameDataDetails fDetails;
+    frame.getDataDetails(frameType, fDetails);
+
+    # Get the frame type specific data from the Frame class instance: frame. This is the actual data.
+    # 'data1' is not allocated here, see below for details on the frame type.
+    Status status = Status::OK;
+    status = frame.getData(frameType, &data1);
+    if (status != Status::OK) {
+        LOG(ERROR) << "Could not get frame data " + frameType + "!";
+        return status;
+    }
+
+```
+
+* [struct Metadata](https://github.com/analogdevicesinc/libaditof/blob/91b46285bc4cc4ecfde6df3f890c1a468ae39aff/sdk/include/aditof/frame_definitions.h#L140)
+* [struct FrameDetails](https://github.com/analogdevicesinc/libaditof/blob/91b46285bc4cc4ecfde6df3f890c1a468ae39aff/sdk/include/aditof/frame_definitions.h#L86)
+
+_getData_ data types:
+* "ab": width * height * sizeof(uint16_t)
+* "depth": width * height * sizeof(uint16_t)
+* "xyz": width * height * sizeof(uint16_t) * 3
