@@ -170,20 +170,20 @@ Saving frames is done after processing by the depth compute algorithm.
 
 Typical frame sizes per recording for the Dual ADSD3500 case with the megapixel imager, where metadata, depth and AB frames are stored.
 
-| |QVGA|VGA|QMP|MP|
-|-|----|---|---|--|
-|Image Width|320|640|512|1,024|
-|Image Height|256|512|512|1,024|
-|***|***|***|***|***|
-|# Frames|1|1|1|1|		
-|File Header|672|672|672|672|
-|Frame Marker|4|4|4|4|
-|Buffer Size|4|4|4|4|
-|AB|163,840|655,360|524,288|2,097,152|
-|Depth|163,840|655,360|524,288|2,097,152|
-|Confidence|327,680|1,048,576|
-|Metadata|0|0|0|0|
-||656,040|1,311,400|2,097,832|4,194,984|
+| |QVGA|VGA|QMP|MP|Notes|
+|-|----|---|---|--|--|
+|Image Width|320 pixels|640 pixels|512 pixels|1,024 pixels||
+|Image Height|256 pixels|512 pixels|512 pixels|1,024 pixels||
+|***|***|***|***|***|***|
+|# Frames|1|1|1|1||
+|File Header|672 bytes|672 bytes|672 bytes|672 bytes||
+|Frame Marker|4 bytes|4 bytes|4 bytes|4 bytes||
+|Buffer Size|4 bytes|4 bytes|4 bytes|4 bytes||
+|AB|163,840 bytes|655,360 bytes|524,288 bytes|2,097,152 bytes||
+|Depth|163,840 bytes|655,360 bytes|524,288 bytes|2,097,152 bytes||
+|Confidence|327,680 bytes|1,048,576 bytes|||MegaPixel mode does not currently have confidence frames with Dual ADSD3500|
+|Metadata|0 bytes|0 bytes|0 bytes|0 bytes|Metadata is the first 128 bytes of the AB frame.|
+||656,040 bytes|1,311,400 bytes|2,097,832 bytes|4,194,984 bytes||
 
 
 ### Recording Frames
