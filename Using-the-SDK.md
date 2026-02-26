@@ -1,5 +1,7 @@
 # Using the SDK with C++
 
+## Getting Started
+
 ### 1. Camera Discovery
 
 At this stage the camera has not been discovered. Note, these is no need to manually reset the camera as the SDK does so if needed.
@@ -153,3 +155,51 @@ To receive frames:
   * "ab": width * height * sizeof(uint16_t)
   * "depth": width * height * sizeof(uint16_t)
   * "xyz": width * height * sizeof(uint16_t) * 3
+
+## Recording and Playback of Frames
+
+The SDK has a native method for record and playback of recorded frames.
+
+Frames are save early in the SDK, in [_connections_](https://github.com/analogdevicesinc/libaditof/tree/main/sdk/src/connections) layer of the SDK.
+
+[_connections/target_](https://github.com/analogdevicesinc/libaditof/tree/main/sdk/src/connections/target) saves frames via [_bufferprocessor.cpp_](https://github.com/analogdevicesinc/libaditof/blob/main/sdk/src/connections/target/buffer_processor.cpp).
+
+And playback is done via [_connections/offline](https://github.com/analogdevicesinc/libaditof/tree/main/sdk/src/connections/offline).
+
+Saving frames is done after processing by the depth compute algorithm.
+
+Typical frame sizes per recording for the Dual ADSD3500 case with the megapixel imager, where metadata, depth and AB frames are stored.
+
+| |QVGA|VGA|QMP|MP|
+|-|----|---|---|--|
+|Image Width|320|640|512|1,024|
+|Image Height|256|512|512|1,024|
+|***|***|***|***|***|
+|# Frames|1|1|1|1|		
+|File Header|672|672|672|672|
+|Frame Marker|4|4|4|4|
+|Buffer Size|4|4|4|4|
+|AB|163,840|655,360|524,288|2,097,152|
+|Depth|163,840|655,360|524,288|2,097,152|
+|Confidence|327,680|1,048,576|
+|Metadata|0|0|0|0|
+||656,040|1,311,400|2,097,832|4,194,984|
+
+
+### Recording Frames
+
+```
+    status = camera->start();
+    // Check the camera status
+
+    status = camera->startRecording(<PATH TO SAVE RECORDING ON SSD>);
+    // Check the camera status
+
+    // Start getting frames to the host via requestFrame until ready to stop.
+
+    status = camera->stopRecording();
+    // Check the camera status
+
+    status = camera->stop();
+    // Check the camera status
+```
