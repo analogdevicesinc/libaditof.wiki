@@ -1,4 +1,4 @@
-# Using the SDK with C++
+# Using the SDK: C++
 
 ## Getting Started
 
