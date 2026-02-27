@@ -132,21 +132,23 @@ To receive frames:
     }
 
     # The frame type desired - note this are already retrieved waiting to be pulled from the Frame class instance: frame
-    std::string frameType = "AB"; //AB, Depth, XYZ
+    std::string frameType = "ab"; //ab, depth, xyz
 
-    # Get metadata for a specific frame type
-    FrameDataDetails fDetails;
-    frame.getDataDetails(frameType, fDetails);
+    if (frame.haveDataType(frameType)) {
 
-    # Get the frame type specific data from the Frame class instance: frame. This is the actual data.
-    # 'data1' is not allocated here, see below for details on the frame type.
-    Status status = Status::OK;
-    status = frame.getData(frameType, &data1);
-    if (status != Status::OK) {
-        LOG(ERROR) << "Could not get frame data " + frameType + "!";
-        return status;
+        # Get metadata for a specific frame type
+        FrameDataDetails fDetails;
+        frame.getDataDetails(frameType, fDetails);
+
+        # Get the frame type specific data from the Frame class instance: frame. This is the actual data.
+        # 'data1' is not allocated here, see below for details on the frame type.
+        Status status = Status::OK;
+        status = frame.getData(frameType, &data1);
+        if (status != Status::OK) {
+            LOG(ERROR) << "Could not get frame data " + frameType + "!";
+            return status;
+        }
     }
-
 ```
 * Structures used above:
   * [struct Metadata](https://github.com/analogdevicesinc/libaditof/blob/91b46285bc4cc4ecfde6df3f890c1a468ae39aff/sdk/include/aditof/frame_definitions.h#L140)
