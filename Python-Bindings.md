@@ -471,6 +471,15 @@ Many methods are exposed to configure and query the ADSD3500, including:
   - `readSerialNumber(serialNumber, useCacheValue)` → `(Status, serialNumber)`
   - `getImagerType(imagerType)` – fills an `ImagerType` (from C++).
 
+- Depth parameters and frame control:
+  - `getDepthParamtersMap(mode)` → `(Status, dict)` – retrieve depth parameters for a mode.
+  - `resetDepthProcessParams()` – reset depth processing parameters to defaults.
+  - `dropFirstFrame(dropFrame)` – skip first frame if enabled.
+
+- Mode configuration:
+  - `adsd3500SetToggleMode(mode)` – toggle between modes.
+  - `adsd3500ToggleFsync()` – toggle frame sync.
+
 ---
 
 ### 5.3 `Frame`
@@ -517,7 +526,6 @@ Key methods (high‑level):
 - `setControl(control, value)`, `getControl(control, value)`
 - `getDetails(details)` – `SensorDetails`
 - `getName(name)` – name of the sensor.
-- `setHostConnectionType(connectionType)`
 - `getHandle(handle)` – returns `(Status, handle)` where `handle` is a pointer placeholder.
 - `initTargetDepthCompute(iniFile, iniFileLength, calData, calDataLength)` – uses `numpy` arrays of `uint8`.
 
@@ -531,6 +539,24 @@ ADSD3500‑specific methods (low‑level register/payload I/O):
 - `adsd3500_write_payload(payload, payload_len)` → `Status`
 - `adsd3500_reset()` → `Status`
 - `adsd3500_register_interrupt_callback(cb)` / `adsd3500_unregister_interrupt_callback(cb)` – callback‑based interrupt handling.
+- `adsd3500_getInterruptandReset()` – retrieve and clear interrupt status.
+- `adsd3500_get_status()` → `(Status, chipStatus, imagerStatus)` – get detailed chip and imager status.
+
+Depth compute and sensor configuration:
+
+- `getDepthComputeParams()` → `(Status, dict)` – retrieve depth compute parameters.
+- `setDepthComputeParams(params)` → `Status` – set depth compute parameters from a dict.
+- `setSensorConfiguration(sensorConf)` → `Status` – apply sensor configuration string.
+- `getIniParamsArrayForMode(mode)` → `(Status, iniString)` – get INI parameters for a specific mode.
+
+Recording and playback:
+
+- `startRecording(fileName, parameters)` → `Status` – start recording frames with parameters.
+- `stopRecording()` → `Status` – stop recording.
+- `setPlaybackFile(filePath)` → `Status` – load frames from a file for playback.
+- `stopPlayback()` → `Status` – stop playback.
+- `getHeader(buffer)` → `Status` – read recording file header into buffer.
+- `getFrameCount()` → `(Status, frameCount)` – get total number of recorded frames.
 
 ---
 
