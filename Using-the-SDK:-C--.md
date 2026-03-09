@@ -1,5 +1,3 @@
-# Using the SDK: C++
-
 ## Getting Started
 
 ### 1. Camera Discovery
