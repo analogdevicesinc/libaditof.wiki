@@ -1,14 +1,14 @@
 ## Module-ADSD3500 Firmware Version-libaditof (SDK)
 
-|Module Version|Module S/N 4th Character|ADSD3500 FW Version|CCB as Master|Series 6 SDK (6.1.1+)|Series 7 SDK (7.1.0+)|Notes|
+|Module Version|Module S/N 4th Character|CCB as Master|ADSD3500 FW Version|Series 6 SDK (6.1.1+)|Series 7 SDK (7.1.0+)|Notes|
 |---|---|---|---|---|---|---|
-|PV2|M|4.2.1|No|✓ ADSD3500 v4.2.1|X ADSD3500 v4.2.1||
-|MP1|O|4.7.3.1|No|✓ ADSD3500 v4.7.3.1|X ADSD3500 v4.7.3.1||
-|MP2|P|5.3.3|Yes|✓ ADSD3500 v5.3.3|X ADSD3500 v5.3.3||
-|*|*|8.1.0|As per module|✓ ADSD3500 v8.1.0|✓ ADSD3500 v8.1.0|Module updated to ADSD3500 firmware v8.1.0|
+|PV2|M|No|4.2.1|✓|X||
+|MP1|O|No|4.7.3.1|✓|X||
+|MP2|P|Yes|5.3.3|✓|X||
+|*|*|As per module|8.1.0|✓|✓|Module updated to ADSD3500 firmware v8.1.0|
 
-* Series 6 SDK: 6.1.1+ - Single Pulsatrix, legacy version of SDK, …
-* Series 7 SDK: 7.1.0+  - Single & Dual Pulsatrix, RGBD, IMU, NVIDIA, RPi5, NXP, Support for new algos, …
+* Series 6 SDK: 6.1.1+ - Single Pulsatrix, legacy version of SDK, …; works with the firmwares shipped with PV2, MP1 and MP2, as well as the latest firmware version 8.1.0.
+* Series 7 SDK: 7.1.0+  - Single & Dual Pulsatrix, RGBD, IMU, NVIDIA, RPi5, NXP, Support for new algos, …; works with firmware 8.1.0.
 
 ## Eval Kit Releases
 
