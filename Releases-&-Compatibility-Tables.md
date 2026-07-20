@@ -9,12 +9,15 @@
 
 ## Eval Kit Releases
 
+### ADCAM
 |Eval Kit Release | Date | CCB Versions | ADSD3500 Firmware | Date | libaditof | Date | Notes|
 |---|---|---|---|---|---|---|---|
-|ADCAM|
 |1.0.0-ga |   | v0, v1, v2, v3 | 8.1.0 | June 30, 2026 | 7.1.0 |   | In QA & Licensing.|
 |0.1.0-a.1 | Nov 12, 2025 | v0, v1, v2, v3 | 7.0.0 | Oct 22, 2025 | 6.2.0-a.1 | Nov 12, 2025 | Released.|
-|ADTF3175D Eval Kit|
+
+### ADTF3175D Eval Kit
+|Eval Kit Release | Date | CCB Versions | ADSD3500 Firmware | Date | libaditof | Date | Notes|
+|---|---|---|---|---|---|---|---|
 |6.1.1 |   | v0, v1, v2, v3 | 8.1.0 | June 30, 2026 | 6.1.1 |   | In QA & Licensing.|
 |6.1.0 | Sep 12, 2025 | v0, v1, v2 | 6.0.0 | July 1, 2025 | 6.1.0 | Sep 12, 2025 | Released.|
 |6.0.1 | Feb 19, 2025 | v0, v1, v2 | 5.2.5 | October 21, 2024 | 6.0.1 | Feb 19, 2025 | Released.|
