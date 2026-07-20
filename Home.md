@@ -1,4 +1,6 @@
 # Welcome to the libaditof wiki!
+
+See the [compatibility chart](https://github.com/analogdevicesinc/libaditof/wiki/Releases-&-Compatibility-Tables).
  
 ## SDK Top Level Diagram 
 <img width="567" height="365" alt="sdk_top_level_diagram" src="https://github.com/user-attachments/assets/2b825960-4a10-4853-9dde-e190142b4be9" />
