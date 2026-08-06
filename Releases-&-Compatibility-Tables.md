@@ -5,23 +5,23 @@
 |PV2|M|No|4.2.1|✓|X||
 |MP1|O|No|4.7.3.1|✓|X||
 |MP2|P|Yes|5.3.3|✓|X||
-|*|*|As per module|8.1.0|✓|✓|Module updated to ADSD3500 firmware v8.1.0|
+|*|*|As per module|8.2.0|✓|✓|Module updated to ADSD3500 firmware v8.1.0|
 
-* Series 6 SDK: 6.1.1+ - Single Pulsatrix, legacy version of SDK, …; works with the firmwares shipped with PV2, MP1 and MP2, as well as the latest firmware version 8.1.0.
-* Series 7 SDK: 7.1.0+  - Single & Dual Pulsatrix, RGBD, IMU, NVIDIA, RPi5, NXP, Support for new algos, …; works with firmware 8.1.0.
+* Series 6 SDK: 6.1.1+ - Single Pulsatrix, legacy version of SDK, …; works with the firmwares shipped with PV2, MP1 and MP2, as well as the latest firmware version 8.2.0.
+* Series 7 SDK: 7.1.0+  - Single & Dual Pulsatrix, RGBD, IMU, NVIDIA, RPi5, NXP, Support for new algos, …; works with firmware 8.2.0.
 
 ## Eval Kit Releases
 
 ### ADCAM
 |Eval Kit Release | Date | CCB Versions | ADSD3500 Firmware | Date | libaditof | Date | Notes|
 |---|---|---|---|---|---|---|---|
-|1.0.0-ga |   | v0, v1, v2, v3 | 8.1.0 | June 30, 2026 | 7.1.0 |   | In QA & Licensing.|
+|1.0.0-ga |   | v0, v1, v2, v3 | 8.2.0 |  | 7.1.0 |   | In QA & Licensing.|
 |0.1.0-a.1 | Nov 12, 2025 | v0, v1, v2, v3 | 7.0.0 | Oct 22, 2025 | 6.2.0-a.1 | Nov 12, 2025 | Released.|
 
 ### ADTF3175D Eval Kit
 |Eval Kit Release | Date | CCB Versions | ADSD3500 Firmware | Date | libaditof | Date | Notes|
 |---|---|---|---|---|---|---|---|
-|6.1.1 |   | v0, v1, v2, v3 | 8.1.0 | June 30, 2026 | 6.1.1 |   | In QA & Licensing.|
+|6.1.1 |   | v0, v1, v2, v3 | 8.2.0 | | 6.1.1 |   | In QA & Licensing.|
 |6.1.0 | Sep 12, 2025 | v0, v1, v2 | 6.0.0 | July 1, 2025 | 6.1.0 | Sep 12, 2025 | Released.|
 |6.0.1 | Feb 19, 2025 | v0, v1, v2 | 5.2.5 | October 21, 2024 | 6.0.1 | Feb 19, 2025 | Released.|
 |6.0.0 | Dec 20, 2024 | v0, v1, v2 | 5.2.5 | October 21, 2024 | 6.0.0 | Dec 20, 2024 | Released.|
