@@ -5,7 +5,7 @@
 |PV2|M|No|4.2.1|✓|X||
 |MP1|O|No|4.7.3.1|✓|X||
 |MP2|P|Yes|5.3.3|✓|X||
-|Any Module Version||As per module|**8.2.0**|✓|✓|Module updated to ADSD3500 firmware v8.2.0|
+|Any Module Version|As per module|As per module|**8.2.0**|✓|✓|Module updated to ADSD3500 firmware v8.2.0|
 
 * Series 6 SDK: 6.1.1+ - Single Pulsatrix, legacy version of SDK, …; works with the firmwares shipped with PV2, MP1 and MP2, as well as the latest firmware version 8.2.0.
 * Series 7 SDK: 7.1.0+  - Single & Dual Pulsatrix, RGBD, IMU, NVIDIA, RPi5, NXP, Support for new algos, …; works with firmware 8.2.0.
