@@ -21,7 +21,7 @@
 ### ADTF3175D Eval Kit
 |Eval Kit Release | Date | CCB Versions | ADSD3500 Firmware | Date | libaditof | Date | Notes|
 |---|---|---|---|---|---|---|---|
-|6.1.1 |   | v0, v1, v2, v3 | 8.2.0 | | 6.1.1 |   | In QA & Licensing.|
+|6.1.1 |   | v0, v1, v2, v3 | 8.3.0 | | 6.1.1 |   | In QA & Licensing.|
 |6.1.0 | Sep 12, 2025 | v0, v1, v2 | 6.0.0 | July 1, 2025 | 6.1.0 | Sep 12, 2025 | Released.|
 |6.0.1 | Feb 19, 2025 | v0, v1, v2 | 5.2.5 | October 21, 2024 | 6.0.1 | Feb 19, 2025 | Released.|
 |6.0.0 | Dec 20, 2024 | v0, v1, v2 | 5.2.5 | October 21, 2024 | 6.0.0 | Dec 20, 2024 | Released.|
