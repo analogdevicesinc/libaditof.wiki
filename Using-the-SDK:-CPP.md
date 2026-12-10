@@ -203,3 +203,170 @@ Typical frame sizes per recording for the Dual ADSD3500 case with the megapixel 
     status = camera->stop();
     // Check the camera status
 ```
+
+## Depth Algorithms
+
+Besides standard depth compute, the SDK can run two optional depth algorithms on the host:
+
+| Algorithm | `DepthAlgorithm` | What it does | Input |
+|---|---|---|---|
+| [Mode Fusion](#mode-fusion) | `ModeFusion` | Fuses frames of one or two modes into one depth frame (HDR, multipath invalidation, flying-pixel rejection) | ADSD3500 ISP output |
+| [Lens Scatter Compensation](#lens-scatter-compensation) | `LensScatter` | Removes lens scatter (stray light) from depth | raw sensor frames (ISP bypassed) |
+
+The two are **mutually exclusive**: `setModeFusion()` turns lens scatter off, and enabling lens scatter ends mode fusion at the next `setMode()`. Both work only with the camera connected to the host running the SDK: not over the network and not in playback.
+
+The depth compute libraries are loaded at run time from the libraries folder (e.g. `../libs/`), or from the folders set in `ADITOF_TOFI_LIBDIR` (`libtofi_compute.so`, `libtofi_config.so`) and `ADITOF_TOFI_LENS_SCATTER_LIBDIR` (`libtofi_ls_compute.so`, `libtofi_ls_config.so`). Check what they support after `initialize()`:
+
+```
+    std::vector<aditof::DepthAlgorithm> algorithms;
+    status = camera->getSupportedDepthAlgorithms(algorithms); // None, ModeFusion, LensScatter
+```
+
+If only the CUDA lens scatter libraries are installed, the camera supports `LensScatter` only, and `initialize()` enables it.
+
+Each algorithm has its own parameters per mode, kept apart from the standard depth parameters. Read them with `getDepthAlgorithmParams(algorithm, mode, params)`; change them with `setFrameProcessParams()` or in the JSON config file, in the mode's `"mode-fusion"` or `"lens-scatter"` section. They are used only while the algorithm runs.
+
+## Mode Fusion
+
+### Short Range and Long Range modes
+
+Mode fusion pairs Short Range (SR) and Long Range (LR) modes; `aditof::isShortRangeMode()` and `aditof::isLongRangeMode()` tell them apart:
+
+* ADTF3066: SR modes 0, 1, 3, 6; LR modes 7, 8.
+* Other imagers: 2 frequencies is SR, 3 or more is LR.
+
+PCM modes cannot be fused.
+
+### Methods
+
+| `ModeFusionMethod` | Modes | Output rate | Use |
+|---|---|---|---|
+| `SrLr` | one SR + one LR mode of equal resolution, e.g. 0 and 7 | half the sensor frame rate | HDR depth |
+| `LrInvalidation` | one SR or LR mode | full sensor frame rate | multipath invalidation |
+| `TwoLrFrames` | two LR modes of equal resolution, the same mode or two different ones, e.g. 7 and 7 | half the sensor frame rate | flying-pixel rejection |
+
+`getModeFusionPartners(method, mode, partners)` lists the valid second modes for a first mode, with their names (e.g. `"512x640 Long Range"`). An invalid pair makes `setModeFusion()` return `Status::INVALID_ARGUMENT` and log the valid partners.
+
+### Starting mode fusion
+
+Call `setModeFusion()` **instead of** `setMode()`. It sets up the modes, Dynamic Mode Switching and metadata in AB itself; no JSON config is needed.
+
+```
+    aditof::ModeFusionConfig fusion;
+    fusion.method = aditof::ModeFusionMethod::SrLr;
+    fusion.firstMode = 0;  // SR
+    fusion.secondMode = 7; // LR, same resolution
+
+    status = camera->setModeFusion(fusion);
+    if (status != Status::OK) {
+        LOG(ERROR) << "Could not start mode fusion!";
+        return 0;
+    }
+
+    status = camera->start();
+    status = camera->requestFrame(&frame); // fused depth, ab, conf, ...
+    status = camera->stop();
+```
+
+For `LrInvalidation`, set only `firstMode`, and choose the criterion with `lrInvalType` before `setModeFusion()`:
+
+```
+    fusion.method = aditof::ModeFusionMethod::LrInvalidation;
+    fusion.firstMode = 7;
+    std::map<std::string, std::string> params = {{"lrInvalType", "1"}};
+    camera->setFrameProcessParams(params, fusion.firstMode);
+    status = camera->setModeFusion(fusion);
+```
+
+* Fusion ends with the next `setMode()` call.
+* After `stop()`, call `setModeFusion()` again before `start()`.
+* `adsd3500SetFrameRate()` may be called after `setModeFusion()` to set the sensor frame rate.
+* `getModeFusion()` reports the active fusion (`ModeFusionMethod::None` when inactive). In playback it reports the fusion the recording was made with.
+
+### Mode fusion parameters
+
+`DepthAlgorithm::ModeFusion` params, `"mode-fusion"` section of the JSON config:
+
+| Parameter | Method | Default | Meaning |
+|---|---|---|---|
+| `ABFusionEnabled` | `SrLr` | 0 | 1: fuse the AB images too |
+| `lrInvalType` | `LrInvalidation` | 1 | criterion: 1 AB threshold, 2 edge confidence, 3 confidence, 4 radial depth |
+| `lrInvalThreshold` | `LrInvalidation` | 150 | threshold for `lrInvalType` 1-3 |
+| `lrInvalRadialMin` / `lrInvalRadialMax` | `LrInvalidation` | 100 / 7500 | radial depth range (mm) for `lrInvalType` 4; min must be below max |
+| `edgeConfidenceEnabled` | `LrInvalidation` | 0 | 1: enable the ISP edge-confidence output; needed for `lrInvalType` 2 and 3 |
+| `twoLRFramesThreshold` | `TwoLrFrames` | 100 | depth difference threshold between the two frames |
+| `frameAOutputEnabled` | `TwoLrFrames` | 0 | 1: output frame A (`firstMode`) |
+
+`modeFusionEnabled`, `srlrFusionEnabled`, `lrInvalEnabled`, `twoLRFramesFusionEnabled` and `IsSRFrameFirst` are set by `setModeFusion()` from the method and modes; values in the JSON config are overridden.
+
+```json
+{
+  "0": {
+    "depth-compute": { ... },
+    "configuration-parameters": { ... },
+    "mode-fusion": { "ABFusionEnabled": 1.0 }
+  }
+}
+```
+
+## Lens Scatter Compensation
+
+### Requirements
+
+Lens scatter compensation runs on the CPU (NEON) or the GPU (CUDA):
+
+| Backend | Needs |
+|---|---|
+| NEON (CPU) | ARM64 NEON build of `libtofi_compute.so` (ARM64-Rel5.3.0 or later) and FFTW, `libfftw3f.so.3`: `sudo apt install libfftw3-single3`, or put the shipped copy in a folder listed in `LD_LIBRARY_PATH` (a copy only next to `libtofi_compute.so` is not found) |
+| CUDA (GPU) | `libtofi_ls_compute.so` and `libtofi_ls_config.so`, and a usable CUDA GPU |
+
+PCM modes have no lens scatter compensation.
+
+### Enabling lens scatter compensation
+
+Enable it, then call `setMode()` with a non-PCM mode. The ADSD3500 then outputs raw frames (ISP bypassed) and depth is computed on the host with lens scatter compensation; the CCB is read from the module for this.
+
+```
+    status = camera->setLensScatterCompensation(true); // applied at the next setMode()
+    status = camera->setMode(0);
+    status = camera->start();
+    status = camera->requestFrame(&frame);
+    status = camera->stop();
+```
+
+`setLensScatterCompensation(false)` followed by `setMode()` returns to standard depth.
+
+### Selecting the backend
+
+Select the backend before `setMode()`:
+
+```
+    std::vector<aditof::LensScatterBackend> backends;
+    camera->getLensScatterBackends(backends);                     // Neon, Cuda
+    camera->setLensScatterBackend(aditof::LensScatterBackend::Auto);
+    camera->setLensScatterCompensation(true);
+    camera->setMode(0);
+
+    aditof::LensScatterBackend used;
+    camera->getLensScatterBackend(used);                          // resolved backend
+```
+
+* `Auto` (default): CUDA on NVIDIA when its libraries load and a GPU is usable, else NEON. It also falls back to NEON when CUDA lens scatter fails to initialize.
+* `Neon`: CPU, in the standard depth compute library.
+* `Cuda`: GPU, in the lens scatter libraries.
+
+### Lens scatter parameters
+
+Each mode's `DepthAlgorithm::LensScatter` params (`"lens-scatter"` section of the JSON config) are added to its standard depth params while lens scatter is enabled. The defaults are tuned for the module and normally need no change.
+
+## Examples
+
+| Example | Mode Fusion | Lens Scatter |
+|---|---|---|
+| `first-frame` (C++) and `first_frame.py` | `--fuse 0,7 --fusion-method srlr`<br>`--fuse 7 --fusion-method lrinval --lrinval-type 1`<br>`--fuse 7,7 --fusion-method twolr` | `--m 0 --lens-scatter` |
+| `data_collect` | same `--fuse` options as first-frame | `--m 0 --lens-scatter` |
+| `tof-viewer` | **Depth Feature**: *Mode Fusion*, then **Fusion Method** (*SR/LR*, *LR Invalidation*, *Two LR Frames*) and **Second Mode** or **LR Invalidation Type** | **Depth Feature**: *Lens Scatter* |
+| `depth-image-animation-pygame.py` | depth feature, fusion method and mode dropdowns | *Lens Scatter* depth feature |
+
+`--fuse` overrides `--m`; neither `--fuse` nor `--lens-scatter` works with `--ip`.
+```
