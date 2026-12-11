@@ -371,4 +371,3 @@ Each mode's `DepthAlgorithm::LensScatter` params (`"lens-scatter"` section of th
 | `depth-image-animation-pygame.py` | depth feature, fusion method and mode dropdowns | *Lens Scatter* depth feature |
 
 `--fuse` overrides `--m`; neither `--fuse` nor `--lens-scatter` works with `--ip`.
-```
