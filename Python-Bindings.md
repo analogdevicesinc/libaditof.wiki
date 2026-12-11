@@ -123,9 +123,9 @@ Describes how a camera or sensor is connected.
 Values:
 
 - `ModeFusionMethod.None_` – fusion inactive
-- `ModeFusionMethod.SrLr` – one Short Range + one Long Range mode, HDR depth
-- `ModeFusionMethod.LrInvalidation` – one mode, multipath invalidation
-- `ModeFusionMethod.TwoLrFrames` – two Long Range modes, flying-pixel rejection
+- `ModeFusionMethod.SrLr` – 1 Short Range + 1 Long Range frame; extends the usable depth range
+- `ModeFusionMethod.LrInvalidation` – 1 frame (SR or LR); invalidates unreliable depth pixels, including multipath
+- `ModeFusionMethod.TwoLrFrames` – 2 Long Range frames; rejects inconsistent measurements, including flying pixels
 
 See [Mode Fusion](https://github.com/analogdevicesinc/libaditof/wiki/Using-the-SDK:-CPP#mode-fusion).
 

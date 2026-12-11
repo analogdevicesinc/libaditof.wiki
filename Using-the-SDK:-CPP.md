@@ -210,7 +210,7 @@ Besides standard depth compute, the SDK can run two optional depth algorithms on
 
 | Algorithm | `DepthAlgorithm` | What it does | Input |
 |---|---|---|---|
-| [Mode Fusion](#mode-fusion) | `ModeFusion` | Fuses frames of one or two modes into one depth frame (HDR, multipath invalidation, flying-pixel rejection) | ADSD3500 ISP output |
+| [Mode Fusion](#mode-fusion) | `ModeFusion` | Fuses frames of one or two modes into one depth frame: extended depth range, invalidation of unreliable pixels (multipath), rejection of inconsistent measurements (flying pixels) | ADSD3500 ISP output |
 | [Lens Scatter Compensation](#lens-scatter-compensation) | `LensScatter` | Removes lens scatter (stray light) from depth | raw sensor frames (ISP bypassed) |
 
 The two are **mutually exclusive**: `setModeFusion()` turns lens scatter off, and enabling lens scatter ends mode fusion at the next `setMode()`. Both work only with the camera connected to the host running the SDK: not over the network and not in playback.
@@ -239,11 +239,13 @@ PCM modes cannot be fused.
 
 ### Methods
 
-| `ModeFusionMethod` | Modes | Output rate | Use |
+| `ModeFusionMethod` | Frames In | Output rate | Purpose |
 |---|---|---|---|
-| `SrLr` | one SR + one LR mode of equal resolution, e.g. 0 and 7 | half the sensor frame rate | HDR depth |
-| `LrInvalidation` | one SR or LR mode | full sensor frame rate | multipath invalidation |
-| `TwoLrFrames` | two LR modes of equal resolution, the same mode or two different ones, e.g. 7 and 7 | half the sensor frame rate | flying-pixel rejection |
+| `SrLr` | 1 Short Range + 1 Long Range | Sensor FPS / 2 | Extend usable depth range by combining the complementary strengths of SR and LR measurements |
+| `LrInvalidation` | 1 frame (SR or LR) | Sensor FPS | Identify and invalidate unreliable depth pixels, including those affected by multipath interference |
+| `TwoLrFrames` | 2 LR frames (same or different configurations) | Sensor FPS / 2 | Improve depth reliability by identifying and rejecting inconsistent measurements, including flying pixels |
+
+The two modes of `SrLr` and `TwoLrFrames` must have the same resolution, e.g. 0 and 7 for `SrLr`, 7 and 7 for `TwoLrFrames`.
 
 `getModeFusionPartners(method, mode, partners)` lists the valid second modes for a first mode, with their names (e.g. `"512x640 Long Range"`). An invalid pair makes `setModeFusion()` return `Status::INVALID_ARGUMENT` and log the valid partners.
 
