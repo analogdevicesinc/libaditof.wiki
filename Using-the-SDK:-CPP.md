@@ -287,17 +287,30 @@ For `LrInvalidation`, set only `firstMode`, and choose the criterion with `lrInv
 
 ### Mode fusion parameters
 
-`DepthAlgorithm::ModeFusion` params, `"mode-fusion"` section of the JSON config:
+These are the `DepthAlgorithm::ModeFusion` params, set per mode in the `"mode-fusion"` section of the JSON config or with `setFrameProcessParams()`. Each one only affects the method it belongs to. On/off parameters take 0 (off) or 1 (on).
 
-| Parameter | Method | Default | Meaning |
-|---|---|---|---|
-| `ABFusionEnabled` | `SrLr` | 0 | 1: fuse the AB images too |
-| `lrInvalType` | `LrInvalidation` | 1 | criterion: 1 AB threshold, 2 edge confidence, 3 confidence, 4 radial depth |
-| `lrInvalThreshold` | `LrInvalidation` | 150 | threshold for `lrInvalType` 1-3 |
-| `lrInvalRadialMin` / `lrInvalRadialMax` | `LrInvalidation` | 100 / 7500 | radial depth range (mm) for `lrInvalType` 4; min must be below max |
-| `edgeConfidenceEnabled` | `LrInvalidation` | 0 | 1: enable the ISP edge-confidence output; needed for `lrInvalType` 2 and 3 |
-| `twoLRFramesThreshold` | `TwoLrFrames` | 100 | depth difference threshold between the two frames |
-| `frameAOutputEnabled` | `TwoLrFrames` | 0 | 1: output frame A (`firstMode`) |
+**`SrLr`**
+
+| Parameter | Default | Meaning |
+|---|---|---|
+| `ABFusionEnabled` | 0 (off) | When on, the AB (active brightness) images of the SR and LR frames are fused as well as the depth. |
+
+**`LrInvalidation`**
+
+| Parameter | Default | Meaning |
+|---|---|---|
+| `lrInvalType` | 1 | What decides whether a pixel is invalidated: 1 = AB, 2 = edge confidence, 3 = confidence, 4 = radial depth. |
+| `lrInvalThreshold` | 150 | Cut-off value used with `lrInvalType` 1, 2 and 3. Pixels that fail it are invalidated. |
+| `lrInvalRadialMin` | 100 | Lower end of the valid radial depth range, in mm, used with `lrInvalType` 4. Must be below `lrInvalRadialMax`. |
+| `lrInvalRadialMax` | 7500 | Upper end of the valid radial depth range, in mm, used with `lrInvalType` 4. |
+| `edgeConfidenceEnabled` | 0 (off) | Turns on the ADSD3500 edge-confidence output. Must be on for `lrInvalType` 2 and 3. |
+
+**`TwoLrFrames`**
+
+| Parameter | Default | Meaning |
+|---|---|---|
+| `twoLRFramesThreshold` | 100 | Largest depth difference allowed between the two frames for a pixel. Pixels that differ by more are rejected. |
+| `frameAOutputEnabled` | 0 (off) | When on, frame A (the `firstMode` frame) is output. |
 
 `modeFusionEnabled`, `srlrFusionEnabled`, `lrInvalEnabled`, `twoLRFramesFusionEnabled` and `IsSRFrameFirst` are set by `setModeFusion()` from the method and modes; values in the JSON config are overridden.
 
