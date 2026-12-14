@@ -226,6 +226,14 @@ If only the CUDA lens scatter libraries are installed, the camera supports `Lens
 
 Each algorithm has its own parameters per mode, kept apart from the standard depth parameters. Read them with `getDepthAlgorithmParams(algorithm, mode, params)`; change them with `setFrameProcessParams()` or in the JSON config file, in the mode's `"mode-fusion"` or `"lens-scatter"` section. They are used only while the algorithm runs.
 
+### Source code
+
+* API: [`Camera` depth algorithm methods](https://github.com/analogdevicesinc/libaditof/blob/c20fc9bcddcb08b8abc0241f4441a261a6559d4c/sdk/include/aditof/camera.h#L548-L738) (`camera.h`); [`DepthAlgorithm`, `LensScatterBackend`, `ModeFusionMethod`, `ModeFusionConfig`](https://github.com/analogdevicesinc/libaditof/blob/c20fc9bcddcb08b8abc0241f4441a261a6559d4c/sdk/include/aditof/camera_definitions.h#L265-L313) (`camera_definitions.h`)
+* Implementation, `CameraItof` ([camera_itof.cpp](https://github.com/analogdevicesinc/libaditof/blob/c20fc9bcddcb08b8abc0241f4441a261a6559d4c/sdk/src/cameras/itof-camera/camera_itof.cpp)): [`getSupportedDepthAlgorithms()`](https://github.com/analogdevicesinc/libaditof/blob/c20fc9bcddcb08b8abc0241f4441a261a6559d4c/sdk/src/cameras/itof-camera/camera_itof.cpp#L4088), [`getDepthAlgorithmParams()`](https://github.com/analogdevicesinc/libaditof/blob/c20fc9bcddcb08b8abc0241f4441a261a6559d4c/sdk/src/cameras/itof-camera/camera_itof.cpp#L4051), [`separateAlgorithmParams()`](https://github.com/analogdevicesinc/libaditof/blob/c20fc9bcddcb08b8abc0241f4441a261a6559d4c/sdk/src/cameras/itof-camera/camera_itof.cpp#L4110) (splits each mode's params per algorithm)
+* Default params: [`lensScatterDefaults` and `modeFusionDefaults`](https://github.com/analogdevicesinc/libaditof/blob/c20fc9bcddcb08b8abc0241f4441a261a6559d4c/sdk/src/connections/target/config/sensor-tables/device_parameters.h#L255-L298) (`device_parameters.h`)
+* Depth compute library loading: [depth_compute_library.cpp](https://github.com/analogdevicesinc/libaditof/blob/c20fc9bcddcb08b8abc0241f4441a261a6559d4c/sdk/src/cameras/itof-camera/helpers/depth_compute_library.cpp), [library folders](https://github.com/analogdevicesinc/libaditof/blob/c20fc9bcddcb08b8abc0241f4441a261a6559d4c/sdk/src/cameras/itof-camera/helpers/depth_compute_library.cpp#L156-L172)
+* Python bindings: [enums and `ModeFusionConfig`](https://github.com/analogdevicesinc/libaditof/blob/c20fc9bcddcb08b8abc0241f4441a261a6559d4c/bindings/python/aditofpython.cpp#L189-L216), [`Camera` methods](https://github.com/analogdevicesinc/libaditof/blob/c20fc9bcddcb08b8abc0241f4441a261a6559d4c/bindings/python/aditofpython.cpp#L717-L757) (`aditofpython.cpp`)
+
 ## Mode Fusion
 
 ### Short Range and Long Range modes
@@ -311,6 +319,18 @@ These are the `DepthAlgorithm::ModeFusion` params, set per mode in the `"mode-fu
 }
 ```
 
+### Mode fusion source code
+
+In `CameraItof` ([camera_itof.cpp](https://github.com/analogdevicesinc/libaditof/blob/c20fc9bcddcb08b8abc0241f4441a261a6559d4c/sdk/src/cameras/itof-camera/camera_itof.cpp)):
+
+* [`setModeFusion()`](https://github.com/analogdevicesinc/libaditof/blob/c20fc9bcddcb08b8abc0241f4441a261a6559d4c/sdk/src/cameras/itof-camera/camera_itof.cpp#L3705): validates the request and starts fusion
+* [`configureModeFusion()`](https://github.com/analogdevicesinc/libaditof/blob/c20fc9bcddcb08b8abc0241f4441a261a6559d4c/sdk/src/cameras/itof-camera/camera_itof.cpp#L3547): two-mode methods (`SrLr`, `TwoLrFrames`), Dynamic Mode Switching sequence and compute contexts
+* [`startSingleModeFusion()`](https://github.com/analogdevicesinc/libaditof/blob/c20fc9bcddcb08b8abc0241f4441a261a6559d4c/sdk/src/cameras/itof-camera/camera_itof.cpp#L3852): `LrInvalidation`
+* [`getModeFusion()`](https://github.com/analogdevicesinc/libaditof/blob/c20fc9bcddcb08b8abc0241f4441a261a6559d4c/sdk/src/cameras/itof-camera/camera_itof.cpp#L4276), [`getModeFusionPartners()`](https://github.com/analogdevicesinc/libaditof/blob/c20fc9bcddcb08b8abc0241f4441a261a6559d4c/sdk/src/cameras/itof-camera/camera_itof.cpp#L4285)
+* SR/LR classification: [`isLongRangeMode()` / `isShortRangeMode()`](https://github.com/analogdevicesinc/libaditof/blob/c20fc9bcddcb08b8abc0241f4441a261a6559d4c/sdk/include/aditof/camera_definitions.h#L229-L263) (`camera_definitions.h`)
+
+Two-mode fused frames are assembled in [`BufferProcessor`](https://github.com/analogdevicesinc/libaditof/blob/c20fc9bcddcb08b8abc0241f4441a261a6559d4c/sdk/src/connections/target/frame_pipeline/buffer_processor.cpp#L1256) (`buffer_processor.cpp`).
+
 ## Lens Scatter Compensation
 
 ### Requirements
@@ -361,13 +381,24 @@ Select the backend before `setMode()`:
 
 Each mode's `DepthAlgorithm::LensScatter` params (`"lens-scatter"` section of the JSON config) are added to its standard depth params while lens scatter is enabled, and passed to the depth compute library. Read them with `getDepthAlgorithmParams(DepthAlgorithm::LensScatter, mode, params)`.
 
+### Lens scatter source code
+
+In `CameraItof` ([camera_itof.cpp](https://github.com/analogdevicesinc/libaditof/blob/c20fc9bcddcb08b8abc0241f4441a261a6559d4c/sdk/src/cameras/itof-camera/camera_itof.cpp)):
+
+* [`setLensScatterCompensation()`](https://github.com/analogdevicesinc/libaditof/blob/c20fc9bcddcb08b8abc0241f4441a261a6559d4c/sdk/src/cameras/itof-camera/camera_itof.cpp#L3963)
+* [`setMode()`: raw bypass](https://github.com/analogdevicesinc/libaditof/blob/c20fc9bcddcb08b8abc0241f4441a261a6559d4c/sdk/src/cameras/itof-camera/camera_itof.cpp#L791-L814) (ISP bypassed while lens scatter is enabled)
+* [`initPrimaryDepthCompute()`](https://github.com/analogdevicesinc/libaditof/blob/c20fc9bcddcb08b8abc0241f4441a261a6559d4c/sdk/src/cameras/itof-camera/camera_itof.cpp#L4208): builds the depth compute context, with the fallback from CUDA to NEON
+* [`setLensScatterBackend()`](https://github.com/analogdevicesinc/libaditof/blob/c20fc9bcddcb08b8abc0241f4441a261a6559d4c/sdk/src/cameras/itof-camera/camera_itof.cpp#L4013), [`getLensScatterBackends()`](https://github.com/analogdevicesinc/libaditof/blob/c20fc9bcddcb08b8abc0241f4441a261a6559d4c/sdk/src/cameras/itof-camera/camera_itof.cpp#L4032), [`getLensScatterBackend()`](https://github.com/analogdevicesinc/libaditof/blob/c20fc9bcddcb08b8abc0241f4441a261a6559d4c/sdk/src/cameras/itof-camera/camera_itof.cpp#L4042)
+
+Backend availability and selection in [depth_compute_library.cpp](https://github.com/analogdevicesinc/libaditof/blob/c20fc9bcddcb08b8abc0241f4441a261a6559d4c/sdk/src/cameras/itof-camera/helpers/depth_compute_library.cpp): [FFTW and GPU checks](https://github.com/analogdevicesinc/libaditof/blob/c20fc9bcddcb08b8abc0241f4441a261a6559d4c/sdk/src/cameras/itof-camera/helpers/depth_compute_library.cpp#L74-L126), [backend selection](https://github.com/analogdevicesinc/libaditof/blob/c20fc9bcddcb08b8abc0241f4441a261a6559d4c/sdk/src/cameras/itof-camera/helpers/depth_compute_library.cpp#L363-L397).
+
 ## Examples
 
 | Example | Mode Fusion | Lens Scatter |
 |---|---|---|
-| `first-frame` (C++) and `first_frame.py` | `--fuse 0,7 --fusion-method srlr`<br>`--fuse 7 --fusion-method lrinval --lrinval-type 1`<br>`--fuse 7,7 --fusion-method twolr` | `--m 0 --lens-scatter` |
-| `data_collect` | same `--fuse` options as first-frame | `--m 0 --lens-scatter` |
-| `tof-viewer` | **Depth Feature**: *Mode Fusion*, then **Fusion Method** (*SR/LR*, *LR Invalidation*, *Two LR Frames*) and **Second Mode** or **LR Invalidation Type** | **Depth Feature**: *Lens Scatter* |
-| `depth-image-animation-pygame.py` | depth feature, fusion method and mode dropdowns | *Lens Scatter* depth feature |
+| [`first-frame`](https://github.com/analogdevicesinc/ADCAM/blob/12729e40d0419b3bb140240d21c4ed49897780bf/examples/first-frame/main.cpp) (C++) and [`first_frame.py`](https://github.com/analogdevicesinc/ADCAM/blob/12729e40d0419b3bb140240d21c4ed49897780bf/examples/bindings/python/first_frame/first_frame.py) | `--fuse 0,7 --fusion-method srlr`<br>`--fuse 7 --fusion-method lrinval --lrinval-type 1`<br>`--fuse 7,7 --fusion-method twolr` | `--m 0 --lens-scatter` |
+| [`data_collect`](https://github.com/analogdevicesinc/ADCAM/blob/12729e40d0419b3bb140240d21c4ed49897780bf/examples/data_collect/main.cpp) | same `--fuse` options as first-frame | `--m 0 --lens-scatter` |
+| [`tof-viewer`](https://github.com/analogdevicesinc/ADCAM/blob/12729e40d0419b3bb140240d21c4ed49897780bf/examples/tof-viewer/src/ADIMainCameraControl.cpp) | **Depth Feature**: *Mode Fusion*, then **Fusion Method** (*SR/LR*, *LR Invalidation*, *Two LR Frames*) and **Second Mode** or **LR Invalidation Type** | **Depth Feature**: *Lens Scatter* |
+| [`depth-image-animation-pygame.py`](https://github.com/analogdevicesinc/ADCAM/blob/12729e40d0419b3bb140240d21c4ed49897780bf/examples/bindings/python/streaming/depth-image-animation-pygame.py) | depth feature, fusion method and mode dropdowns | *Lens Scatter* depth feature |
 
 `--fuse` overrides `--m`; neither `--fuse` nor `--lens-scatter` works with `--ip`.

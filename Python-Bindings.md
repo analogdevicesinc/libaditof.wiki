@@ -540,6 +540,8 @@ Many methods are exposed to configure and query the ADSD3500, including:
 
 See [Depth Algorithms](https://github.com/analogdevicesinc/libaditof/wiki/Using-the-SDK:-CPP#depth-algorithms) for the behaviour, methods and parameters.
 
+Source: [enums and `ModeFusionConfig`](https://github.com/analogdevicesinc/libaditof/blob/c20fc9bcddcb08b8abc0241f4441a261a6559d4c/bindings/python/aditofpython.cpp#L189-L216), [`Camera` methods](https://github.com/analogdevicesinc/libaditof/blob/c20fc9bcddcb08b8abc0241f4441a261a6559d4c/bindings/python/aditofpython.cpp#L717-L757) (`aditofpython.cpp`).
+
 - `getSupportedDepthAlgorithms()` → `(Status, list of DepthAlgorithm)`
 - `getDepthAlgorithmParams(algorithm, mode)` → `(Status, dict)`
 - Mode fusion:

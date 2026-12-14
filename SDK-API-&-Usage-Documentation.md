@@ -171,6 +171,7 @@ public:
       - `virtual Status getLensScatterBackends(std::vector<LensScatterBackend> &backends) const;`
       - `virtual Status getLensScatterBackend(LensScatterBackend &backend) const;`
     - Types (`camera_definitions.h`): `DepthAlgorithm`, `ModeFusionMethod`, `ModeFusionConfig`, `LensScatterBackend`, and the helpers `isShortRangeMode()` / `isLongRangeMode()`.
+    - Source: [declarations in `camera.h`](https://github.com/analogdevicesinc/libaditof/blob/c20fc9bcddcb08b8abc0241f4441a261a6559d4c/sdk/include/aditof/camera.h#L548-L738), [types in `camera_definitions.h`](https://github.com/analogdevicesinc/libaditof/blob/c20fc9bcddcb08b8abc0241f4441a261a6559d4c/sdk/include/aditof/camera_definitions.h#L229-L313), implementation: [Depth Algorithms source code](https://github.com/analogdevicesinc/libaditof/wiki/Using-the-SDK:-CPP#source-code).
 
 **Typical usage (simplified):**
 
